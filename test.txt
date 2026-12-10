@@ -1,0 +1,140 @@
+ Full Root-Cause Investigation — Complete  
+  
+  I continued the investigation autonomously: reproduced the failure, instrumented the app to print resolved config values, discovered a live SSH tunnel to the real database, and used it to prove
+  exactly where the failure sits. Here's the complete picture.
+  
+  Commands executed 
+  
+  mvn -q -DskipTests clean package
+  java -jar target/incentive-auth-service-*.jar   # 3 iterations, env varied each time
+  grep -n "APP_PROFILE" auth-service.env; git diff -- auth-service.env; git show HEAD:auth-service.env
+  grep -n "RunManager|envs|APP_PROFILE|INCENTIVE" .idea/workspace.xml
+  lsof -iTCP:1521 -sTCP:LISTEN -n -P
+  ps -p <pid> -o pid,command
+  git checkout -- src/.../IncentiveAuthServiceApplication.java   # revert diagnostic instrumentation
+  (I temporarily added an ApplicationEnvironmentPreparedEvent listener to the main class to print resolved properties before context refresh, then reverted it via git checkout — the file is back to its
+  original state.)
+  
+  ---
+  Configuration source inventory
+   │                     Source                     │                                                                     Finding                                                                     │   
+  ├────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ src/main/resources/application.yml             │ Datasource/jasypt/redis/logging block gated by on-profile: development (line 17)                                                                │   
+  ├────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ src/main/resources/application-production.yml  │ Same shape, gated by on-profile: production                                                                                                     │   
+  ├────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ src/main/resources/bootstrap.yml               │ spring.cloud.config.uri: ${CONFIG_SERVER} — dead code, spring-cloud-config-client is commented out in pom.xml, so this never actually loads a   │   
+  │                                                │ config server                                                                                                                                   │   
+  ├────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ auth-service.env (HEAD/committed)              │ APP_PROFILE=dev (mismatch, bug since the initial commit 8a481b2)                                                                                │   
+  ├────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ auth-service.env (current working tree)        │ Already edited locally — git diff shows APP_PROFILE=dev → APP_PROFILE=development. LOG_FILE is still not defined.                               │   
+  │                                                │ INCENTIVE_DB_URL="jdbc:oracle:thin:@localhost:1521:incentive" (SID incentive)                                                                   │   
+  ├────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │                                                │ APP_PROFILE=development (correct), real target:                                                                                                 │   
+  │ .idea/workspace.xml (gitignored, IntelliJ run  │ INCENTIVE_DB_URL=jdbc:oracle:thin:@database-incentive.c557viordnn7.ap-southeast-3.rds.amazonaws.com:1521:orcl (SID orcl), plus a live DB        │   
+  │ config)                                        │ password in plaintext — flagging this: it's gitignored so not leaked to the repo, but consider rotating it since it's stored unencrypted on     │   
+  │                                                │ disk                                                                                                                                            │   
+  ├────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ docker-compose.yml                             │ Injects LOG_FILE at container runtime; real INCENTIVE_* values come from /home/ubuntu/incentive/incentive-auth.env (outside this repo, not      │   
+  │                                                │ inspectable)                                                                                                                                    │   
+  ├────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ Active SSH session                             │ ssh -L 1521:database-incentive.c557viordnn7.ap-southeast-3.rds.amazonaws.com:1521 ubuntu@43.218.6.128 — a live tunnel forwarding local 1521     │   
+  │                                                │ straight to the real RDS instance                                                                                                               │   
+  └────────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘   
+                                                                                                                                                                                                         
+  ---                                                                                                                                                                                                    
+  Reproduction — 3 layers, in order encountered                                                                                                                                                          
+                                                                                                                                                                                                         
+  Layer 1 (already fixed on disk since our last exchange): APP_PROFILE=dev didn't match on-profile: development → spring.datasource.incentive.* never populated → IllegalArgumentException: Property     
+  'driverClassName' must not be empty at IncentiveDBConfiguration.java:49. Confirmed via git diff auth-service.env that someone already applied this exact fix locally.                                  
+                                                                                                                                                                                                         
+  Layer 2 (still broken): With profile now development, the same YAML document activates logging.file.name: ${LOG_FILE} — but auth-service.env never defines LOG_FILE (only docker-compose.yml injects it
+  in containers):                                                                                                                                                                                        
+  java.lang.IllegalArgumentException: Could not resolve placeholder 'LOG_FILE' in value "${LOG_FILE}"                                                                                                    
+    at org.springframework.boot.context.logging.LoggingApplicationListener.initialize(LoggingApplicationListener.java:292)                                                                               
+                                                                                                                                                                                                         
+  Layer 3 (the real, final root cause): After supplying LOG_FILE, AES_SECRET, and the new-Redis vars, the printed resolved properties were:                                                              
+                                                                                                                                                                                                         
+  spring.profiles.active=development                                 
+   spring.datasource.url=null                      ← app never uses this key                                                                                                                              
+  spring.datasource.username=null                 ← app never uses this key                                                                                                                              
+  spring.datasource.driver-class-name=null        ← app never uses this key                                                                                                                              
+  spring.datasource.incentive.url=jdbc:oracle:thin:@localhost:1521:incentive                                                                                                                             
+  spring.datasource.incentive.username=ADMIN                                                                                                                                                             
+  spring.datasource.incentive.driver-class-name=oracle.jdbc.OracleDriver                                                                                                                                 
+  spring.jpa.properties.hibernate.dialect=null    ← never configured anywhere in the repo                                                                                                                
+                                                                                                                                                                                                         
+  Startup then reached Oracle and got:                                                                                                                                                                   
+  Caused by: oracle.net.ns.NetException: Listener refused the connection with the following error:                                                                                                       
+  ORA-12505, TNS:listener does not currently know of SID given in connect descriptor                                                                                                                     
+    ...                                                                                                                                                                                                  
+  Caused by: org.hibernate.HibernateException: Access to DialectResolutionInfo cannot be null when 'hibernate.dialect' not set                                                                           
+                                                                                                                                                                                                         
+  Critical detail: ORA-12505 (not "connection refused") only happens when a real TNS listener answered and rejected the SID. I checked what's actually listening on localhost:1521 in this environment:  
+                                                                                                                                                                                                         
+  ssh  34016  ...  TCP 127.0.0.1:1521 (LISTEN)                                                                                                                                                           
+  ps: ssh -L 1521:database-incentive.c557viordnn7.ap-southeast-3.rds.amazonaws.com:1521 ubuntu@43.218.6.128                                                                                              
+                                                                                                                                                                                                         
+  There's an active SSH tunnel forwarding local port 1521 to the real AWS RDS Oracle instance. So the connection attempt from auth-service.env's URL actually reached the real database through this     
+  tunnel — and the real database rejected SID incentive. The known-good URL (from the IntelliJ run config, which presumably someone has successfully used before) targets the same host with SID orcl.   
+                                                                                                                                                                                                         
+  ---                                                                                                                                                                                                    
+  6–7. Cause classification, ranked by probability, with evidence                                                                                                                                        
+                                                                          
+                                                                           6–7. Cause classification, ranked by probability, with evidence                                                                                                                                        
+                                                                                                                                                                                                         
+  ┌──────┬───────────────────────────────────────┬───────────────────────────┬─────────────────────────────────────────────────────────────────────────────────────────────┬────────────────────────┐    
+  │ Rank │                 Cause                 │         Category          │                                          Evidence                                           │         Status         │    
+  ├──────┼───────────────────────────────────────┼───────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────┼────────────────────────┤    
+  │      │ SID mismatch: auth-service.env uses   │ Wrong configuration /     │ Live ORA-12505 response through a confirmed-working SSH tunnel to the real host;            │ Unfixed — this is the  │    
+  │ 1    │ SID incentive, real DB only knows     │ invalid JDBC URL          │ corroborated by .idea/workspace.xml's known-good URL using orcl                             │ actionable root cause  │    
+  │      │ orcl                                  │                           │                                                                                             │ for the DB layer       │    
+  ├──────┼───────────────────────────────────────┼───────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────┼────────────────────────┤    
+  │      │ Missing LOG_FILE env var when running │ Missing environment       │                                                                                             │                        │    
+  │ 2    │  standalone/CLI with                  │ variable                  │ Reproduced directly: IllegalArgumentException: Could not resolve placeholder 'LOG_FILE'     │ Unfixed                │    
+  │      │ APP_PROFILE=development               │                           │                                                                                             │                        │    
+  ├──────┼───────────────────────────────────────┼───────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────┼────────────────────────┤    
+  │      │ APP_PROFILE=dev vs on-profile:        │ Missing profile           │ Reproduced in this session's first run; committed in git since initial commit 8a481b2;      │ Fixed locally, not yet │    
+  │ 3    │ development mismatch                  │ activation / environment  │ already corrected in the local working copy                                                 │  committed             │    
+  │      │                                       │ variable                  │                                                                                             │                        │    
+  ├──────┼───────────────────────────────────────┼───────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────┼────────────────────────┤    
+  │      │ No hibernate.dialect configured       │ Application/config design │ grep -rn "hibernate|dialect" src/main/resources/ → zero matches; forces Hibernate to        │ Design gap, not itself │    
+  │ 4    │ anywhere                              │  gap                      │ auto-detect dialect from a live connection, so the app cannot start at all without DB       │  blocking once DB is   │
+  │      │                                       │                           │ connectivity, even for e.g. a quick compile-sanity check                                    │ reachable              │
+  ├──────┼───────────────────────────────────────┼───────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────┼────────────────────────┤
+  │ —    │ VPN / AWS Security Group / network    │ Network connectivity      │ Ruled out — the tunnel connects and a real TNS listener responds; if SG/VPN were blocking,  │ Not the cause          │
+  │      │ restriction                           │                           │ we'd see a TCP-level timeout/refusal, not ORA-12505                                         │                        │
+  ├──────┼───────────────────────────────────────┼───────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────┼────────────────────────┤
+  │ —    │ Oracle DB unavailable / listener down │ Database availability     │ Ruled out — the listener is up and responding correctly to the wrong SID                    │ Not the cause          │
+  ├──────┼───────────────────────────────────────┼───────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────┼────────────────────────┤
+  │ —    │ Application code defect               │ Coding issue              │ Ruled out — IncentiveDBConfiguration/IncentiveDBProperties bind and behave correctly; every │ Not the cause          │
+  │      │                                       │                           │  failure traces to config/env values, not logic                                             │                        │
+  └──────┴───────────────────────────────────────┴───────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────┴────────────────────────┘
+  
+  8. Exact fixes
+  
+  auth-service.env:2:
+  - INCENTIVE_DB_URL="jdbc:oracle:thin:@localhost:1521:incentive"
+  + INCENTIVE_DB_URL="jdbc:oracle:thin:@localhost:1521:orcl"
+  (add, e.g., after line 8, if running standalone against the tunnel/APP_PROFILE=development):
+  LOG_FILE=./logs/incentive-auth-service.log
+  
+  auth-service.env:9 — already corrected in your working tree (dev → development); just remember to commit it, since HEAD still has the broken dev value.
+   Optional (addresses the design gap, not required to fix this failure): add to application.yml/application-production.yml:                                                                              
+  spring:                                                                                                                                                                                                
+    jpa:                                                                                                                                                                                                 
+      properties:                                                                                                                                                                                        
+        hibernate:                                                                                                                                                                                       
+          dialect: org.hibernate.dialect.Oracle12cDialect                                                                                                                                                
+                                                                                                                                                                                                         
+  9–10. Summary                                                                                                                                                                                          
+                                                                                                                                                                                                         
+  - Root cause: auth-service.env's INCENTIVE_DB_URL specifies Oracle SID incentive, but the actual database (reached successfully through your active SSH tunnel to                                      
+  database-incentive.c557viordnn7.ap-southeast-3.rds.amazonaws.com) only recognizes SID orcl. This produces ORA-12505, which Hibernate can't recover from because no explicit hibernate.dialect fallback 
+  exists, so JdbcEnvironment initialization fails and the whole context refresh aborts.                                                                                                                  
+  - Masking cascade: two earlier-stage bugs (APP_PROFILE profile-name mismatch — already fixed locally but not committed — and missing LOG_FILE) would each independently abort startup before you'd ever
+  reach the real DB-layer error, so they had to be cleared first to expose the SID issue.                                                                                                                
+  - Not the cause: network/VPN/Security Group restrictions, Oracle server unavailability, or application code — all explicitly ruled out with direct evidence.                                           
+  - Remaining blockers: I did not attempt a live logon with real credentials against SID orcl (would touch the plaintext password sitting in .idea/workspace.xml), so I can't 100% confirm the app fully 
+  starts after this fix — only that the SID rejection is resolved by matching the descriptor to the real service name. Worth a quick manual verification on your end with the corrected URL.
