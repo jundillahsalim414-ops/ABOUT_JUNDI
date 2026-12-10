@@ -45,9 +45,12 @@ export default function FAQSection() {
         >
           <span className="section-label">FAQ</span>
           <h2 className="section-headline mt-3 text-foreground">
-            Common
-            <span className="text-gradient-accent"> questions</span>
+            A few questions.
+            <span className="text-gradient-accent"> Clear answers.</span>
           </h2>
+          <p className="text-muted-foreground mt-4 leading-relaxed">
+            How I approach backend work, collaboration, and the systems we build together.
+          </p>
         </motion.div>
 
         <div className="space-y-3">

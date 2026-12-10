@@ -112,7 +112,7 @@ export default function BlogContent() {
   const nonFeatured = filtered.filter((a) => !a.featured || activeCategory !== 'All');
 
   return (
-    <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+    <div className="route-page blog-page">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <motion.div
@@ -243,7 +243,7 @@ export default function BlogContent() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: i * 0.07, ease: [0.16, 1, 0.3, 1] }}>
               
-                <Link href="/blog" className="group project-card flex flex-col h-full block">
+                <Link href="/blog" className="group project-card flex flex-col h-full">
                   {/* Image */}
                   <div className="relative h-48 overflow-hidden">
                     <AppImage

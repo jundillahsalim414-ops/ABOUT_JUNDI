@@ -7,8 +7,8 @@ import LanguageToggle from './LanguageToggle';
 
 const navLinks = [
   { label: 'About', href: '#about' },
-  { label: 'Tech Stack', href: '#tech-stack' },
   { label: 'Projects', href: '#projects' },
+  { label: 'Tech Stack', href: '#tech-stack' },
   { label: 'Experience', href: '#experience' },
   { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '#contact' },
@@ -59,7 +59,7 @@ export default function Header() {
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 group">
               <AppLogo size={32} />
-              <span className="font-display font-700 text-base tracking-tight hidden sm:block notranslate" translate="no">
+              <span className="font-display font-700 text-xs sm:text-base tracking-tight block notranslate" translate="no">
                 <span className="text-gradient-primary">Jundi_</span>
                 <span className="text-foreground">Folio</span>
               </span>

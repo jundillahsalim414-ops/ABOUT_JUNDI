@@ -28,8 +28,15 @@ export default function ProjectDetailContent({ projectId }: Props) {
     notFound();
   }
 
+  const availableTabs = [
+    { id: 'overview' as const, label: 'Overview' },
+    ...(project.architecture.length ? [{ id: 'architecture' as const, label: 'Architecture' }] : []),
+    ...(project.apiExamples.length ? [{ id: 'api' as const, label: 'REST API' }] : []),
+    ...(project.dbSchema.trim() ? [{ id: 'schema' as const, label: 'DB Schema' }] : []),
+  ];
+
   return (
-    <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+    <div className="route-page project-detail-page">
       <div className="max-w-6xl mx-auto">
         {/* Breadcrumb */}
         <motion.div
@@ -66,10 +73,23 @@ export default function ProjectDetailContent({ projectId }: Props) {
             <span key={tag} className="tag-badge notranslate" translate="no">{tag}</span>
             )}
           </div>
+
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex max-w-full flex-col items-start gap-1 btn-secondary"
+              aria-label="Open live project in a new tab"
+            >
+              <span className="notranslate" translate="no">Visit Live Site</span>
+              <span className="max-w-full break-all font-mono text-xs text-accent notranslate" translate="no">{project.liveUrl}</span>
+            </a>
+          )}
         </motion.div>
 
         {/* Hero Image */}
-        <motion.div
+        {project.metrics.length > 0 && <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1 }}
@@ -84,7 +104,7 @@ export default function ProjectDetailContent({ projectId }: Props) {
             sizes="(max-width: 768px) 100vw, 80vw" />
 
           <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
-        </motion.div>
+        </motion.div>}
 
         {/* Metrics */}
         <motion.div
@@ -103,17 +123,17 @@ export default function ProjectDetailContent({ projectId }: Props) {
 
         {/* Tab Navigation */}
         <div className="flex flex-wrap gap-2 mb-8 border-b border-border/30 pb-4">
-          {(['overview', 'architecture', 'api', 'schema'] as const).map((tab) =>
+          {availableTabs.map((tab) =>
           <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
             className={`px-5 py-2 rounded-full text-sm font-600 capitalize transition-all duration-300 ${
-            activeTab === tab ?
+            activeTab === tab.id ?
             'bg-primary text-primary-foreground' :
             'text-muted-foreground hover:text-foreground hover:bg-muted/50'}`
             }>
 
-              <span className="notranslate" translate="no">{tab === 'api' ? 'REST API' : tab === 'schema' ? 'DB Schema' : tab.charAt(0).toUpperCase() + tab.slice(1)}</span>
+              <span className="notranslate" translate="no">{tab.label}</span>
             </button>
           )}
         </div>
@@ -134,6 +154,7 @@ export default function ProjectDetailContent({ projectId }: Props) {
               </div>
 
               {/* Challenges */}
+              {project.challenges.length > 0 && (
               <div>
                 <h2 className="text-xl font-700 text-foreground mb-5 notranslate" translate="no">Challenges &amp; Solutions</h2>
                 <div className="space-y-4">
@@ -153,8 +174,10 @@ export default function ProjectDetailContent({ projectId }: Props) {
                 )}
                 </div>
               </div>
+              )}
 
               {/* Lessons */}
+              {project.lessons.length > 0 && (
               <div className="glass-card p-8">
                 <h2 className="text-xl font-700 text-foreground mb-5 notranslate" translate="no">Lessons Learned</h2>
                 <ul className="space-y-3">
@@ -166,8 +189,10 @@ export default function ProjectDetailContent({ projectId }: Props) {
                 )}
                 </ul>
               </div>
+              )}
 
               {/* Screenshots */}
+              {project.screenshots.length > 0 && (
               <div>
                 <h2 className="text-xl font-700 text-foreground mb-5 notranslate" translate="no">Screenshots</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -189,6 +214,7 @@ export default function ProjectDetailContent({ projectId }: Props) {
                 )}
                 </div>
               </div>
+              )}
             </div>
           }
 
@@ -377,12 +403,21 @@ export default function ProjectDetailContent({ projectId }: Props) {
             </svg>
             <span className="notranslate" translate="no">All Projects</span>
           </Link>
+          {project.liveUrl ? (
+          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="btn-primary flex items-center gap-2 text-sm">
+            <span className="notranslate" translate="no">Visit Live Site</span>
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+          ) : (
           <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="btn-primary flex items-center gap-2 text-sm">
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.92.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
             </svg>
             <span className="notranslate" translate="no">View on GitHub</span>
           </a>
+          )}
         </div>
       </div>
     </div>);

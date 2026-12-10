@@ -27,7 +27,7 @@ export default function Footer() {
             <div className="flex items-center gap-2">
               <AppLogo size={28} />
               <span className="font-display font-700 text-sm tracking-tight notranslate" translate="no">
-                <span className="text-gradient-primary">Backend</span>
+                <span className="text-gradient-primary">Jundi_</span>
                 <span className="text-foreground">Folio</span>
               </span>
             </div>

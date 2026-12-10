@@ -64,12 +64,15 @@ export default function BlogPreviewSection() {
           <div>
             <span className="section-label">Blog</span>
             <h2 className="section-headline mt-3 text-foreground">
-              Engineering
-              <span className="text-gradient-primary"> insights</span>
+              Field notes on
+              <span className="text-gradient-primary"> system design.</span>
             </h2>
+            <p className="text-muted-foreground mt-4 max-w-xl leading-relaxed">
+              Practical observations on shaping APIs, data, and distributed services for the long run.
+            </p>
           </div>
           <Link href="/blog" className="text-sm font-600 text-primary hover:text-accent transition-colors flex items-center gap-1">
-            All articles
+            Browse all notes
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>

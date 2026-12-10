@@ -10,6 +10,7 @@ interface AppImageProps {
   height?: number;
   fill?: boolean;
   className?: string;
+  objectFit?: 'cover' | 'contain';
   priority?: boolean;
   sizes?: string;
   placeholder?: 'blur' | 'empty';
@@ -24,6 +25,7 @@ export default function AppImage({
   height,
   fill = false,
   className = '',
+  objectFit = 'cover',
   priority = false,
   sizes,
   placeholder = 'empty',
@@ -31,10 +33,11 @@ export default function AppImage({
   quality = 85,
 }: AppImageProps) {
   const isExternal = src.startsWith('http') || src.startsWith('//');
+  const imageFitClass = objectFit === 'contain' ? 'object-contain' : 'object-cover';
 
   if (fill) {
     return (
-      <div className={`relative overflow-hidden ${className}`}>
+      <div className={`relative h-full w-full overflow-hidden ${className}`}>
         <Image
           src={src}
           alt={alt}
@@ -44,7 +47,7 @@ export default function AppImage({
           placeholder={placeholder}
           blurDataURL={blurDataURL}
           quality={quality}
-          className="object-cover w-full h-full transition-opacity duration-300"
+          className={`${imageFitClass} w-full h-full transition-opacity duration-300`}
           style={{ opacity: 1 }}
         />
       </div>
@@ -63,7 +66,7 @@ export default function AppImage({
         placeholder={placeholder}
         blurDataURL={blurDataURL}
         quality={quality}
-        className="object-cover w-full h-full transition-opacity duration-300"
+        className={`${imageFitClass} w-full h-full transition-opacity duration-300`}
         style={{ opacity: 1 }}
       />
     </div>

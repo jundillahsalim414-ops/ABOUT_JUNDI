@@ -75,8 +75,8 @@ export default function GitHubSection() {
         >
           <span className="section-label">GitHub</span>
           <h2 className="section-headline mt-3 text-foreground">
-            Open source
-            <span className="text-gradient-primary"> activity</span>
+            Small contributions.
+            <span className="text-gradient-primary"> Shared foundations.</span>
           </h2>
         </motion.div>
 

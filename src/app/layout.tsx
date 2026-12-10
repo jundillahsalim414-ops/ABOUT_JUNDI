@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import Script from 'next/script';
 import '@/styles/tailwind.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import SiteBackdrop from '@/app/components/SiteBackdrop';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -18,13 +20,13 @@ const jetBrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Jundiilah Salim Al-Ayubi | Backend Engineer',
+    default: 'Jundillah Salim Al-Ayubi | Backend Engineer',
     template: '%s | JundiFolio',
   },
   description: 'Backend Software Engineer specializing in Java, Spring Boot, and scalable system design. Building reliable APIs, optimizing databases, and architecting distributed systems.',
   keywords: ['Backend Engineer', 'Java', 'Spring Boot', 'API Development', 'Microservices', 'PostgreSQL', 'Docker', 'System Design'],
-  authors: [{ name: 'Jundiilah Salim Al-Ayubi' }],
-  creator: 'Jundiilah Salim Al-Ayubi',
+  authors: [{ name: 'Jundillah Salim Al-Ayubi' }],
+  creator: 'Jundillah Salim Al-Ayubi',
   publisher: 'JundiFolio',
   robots: 'index, follow',
   openGraph: {
@@ -32,7 +34,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://jundifolio.com',
     siteName: 'JundiFolio',
-    title: 'Jundiilah Salim Al-Ayubi | Backend Engineer',
+    title: 'Jundillah Salim Al-Ayubi | Backend Engineer',
     description: 'Backend Software Engineer specializing in Java, Spring Boot, and scalable system design.',
     images: [
       {
@@ -45,7 +47,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Jundiilah Salim Al-Ayubi | Backend Engineer',
+    title: 'Jundillah Salim Al-Ayubi | Backend Engineer',
     description: 'Backend Software Engineer specializing in Java, Spring Boot, and scalable system design.',
     images: ['/assets/images/og-image.png'],
     creator: '@jundillahsalim',
@@ -156,15 +158,15 @@ export default function RootLayout({
             `,
           }}
         />
-        <script
+        <Script
           src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-          async
-          defer
+          strategy="afterInteractive"
         />
       </head>
       <body className="bg-background text-foreground antialiased" suppressHydrationWarning>
         <div id="google_translate_element" style={{ display: 'none' }} aria-hidden="true" />
-        <div className="relative flex min-h-screen flex-col" suppressHydrationWarning>
+        <SiteBackdrop />
+        <div className="site-shell relative flex min-h-screen flex-col" suppressHydrationWarning>
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />

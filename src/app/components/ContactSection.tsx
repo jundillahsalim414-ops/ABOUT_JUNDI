@@ -34,11 +34,11 @@ export default function ContactSection() {
         >
           <span className="section-label notranslate" translate="no">Contact</span>
           <h2 className="section-headline mt-3 text-foreground">
-            Let&apos;s build something
-            <span className="text-gradient-primary notranslate" translate="no"> together</span>
+            Let&apos;s make the
+            <span className="text-gradient-primary notranslate" translate="no"> next system work.</span>
           </h2>
           <p className="text-muted-foreground mt-4 max-w-xl mx-auto">
-            Have a project in mind? Looking for a backend engineer? I&apos;m open to full-time roles, contracts, and consulting.
+            Have a backend challenge, product idea, or role in mind? Let&apos;s talk through the constraints and shape a sound solution.
           </p>
         </motion.div>
 

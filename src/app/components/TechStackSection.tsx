@@ -127,11 +127,11 @@ export default function TechStackSection() {
         >
           <span className="section-label">Tech Stack</span>
           <h2 className="section-headline mt-3 text-foreground">
-            Tools I build
-            <span className="text-gradient-accent"> systems with</span>
+            The building blocks
+            <span className="text-gradient-accent"> behind each service.</span>
           </h2>
           <p className="text-muted-foreground mt-4 max-w-xl">
-            Backend technologies and tools I use to build reliable and maintainable applications.
+            The right tool follows the system boundary: application logic, persistence, delivery, and the work of keeping each layer dependable.
           </p>
         </motion.div>
 
@@ -160,7 +160,7 @@ export default function TechStackSection() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+          className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
         >
           {techCategories[activeCategory].items.map((tech, i) => (
             <div key={tech.name} className="relative">

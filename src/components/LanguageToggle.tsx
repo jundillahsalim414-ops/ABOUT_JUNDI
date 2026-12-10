@@ -45,6 +45,8 @@ export default function LanguageSidebar() {
   const [activeLang, setActiveLang] = useState('en');
   const sidebarRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const pendingLanguageTimeoutRef = useRef<number | null>(null);
+  const languageApplyAttemptRef = useRef(0);
 
   const popularLanguages = LANGUAGES.filter(l => l.popular);
   const otherLanguages = LANGUAGES.filter(l => !l.popular);
@@ -88,19 +90,20 @@ export default function LanguageSidebar() {
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
 
+  useEffect(() => () => {
+    languageApplyAttemptRef.current += 1;
+    if (pendingLanguageTimeoutRef.current !== null) {
+      window.clearTimeout(pendingLanguageTimeoutRef.current);
+    }
+  }, []);
+
   const applyLanguage = (langCode: string) => {
     if (typeof window === 'undefined') return;
-    
-    const googFrame = document.querySelector('.goog-te-banner-frame') as HTMLIFrameElement;
-    const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
-    
-    if (select) {
-      select.value = langCode;
-      select.dispatchEvent(new Event('change'));
-    }
-    
-    document.cookie = `googtrans=/en/${langCode}; path=/; max-age=31536000`;
-    document.cookie = `googtrans=/en/${langCode}; path=/; domain=${window.location.hostname}; max-age=31536000`;
+
+    const cookieValue = `/en/${langCode}`;
+    const maxAge = 'max-age=31536000; SameSite=Lax';
+    document.cookie = `googtrans=${cookieValue}; path=/; ${maxAge}`;
+    document.cookie = `googtrans=${cookieValue}; path=/; domain=${window.location.hostname}; ${maxAge}`;
     
     localStorage.setItem('jundifolio-lang', langCode);
     setActiveLang(langCode);
@@ -114,6 +117,43 @@ export default function LanguageSidebar() {
     } else {
       html.setAttribute('dir', 'ltr');
     }
+
+    languageApplyAttemptRef.current += 1;
+    const attemptId = languageApplyAttemptRef.current;
+    if (pendingLanguageTimeoutRef.current !== null) {
+      window.clearTimeout(pendingLanguageTimeoutRef.current);
+      pendingLanguageTimeoutRef.current = null;
+    }
+
+    const startedAt = Date.now();
+    const fallbackKey = `jundifolio-translate-fallback:${langCode}`;
+    const applyToWidget = () => {
+      if (attemptId !== languageApplyAttemptRef.current) return;
+
+      const select = document.querySelector<HTMLSelectElement>('select.goog-te-combo');
+      if (select) {
+        select.value = langCode;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        sessionStorage.removeItem(fallbackKey);
+        pendingLanguageTimeoutRef.current = null;
+        return;
+      }
+
+      if (Date.now() - startedAt < 3000) {
+        pendingLanguageTimeoutRef.current = window.setTimeout(applyToWidget, 150);
+        return;
+      }
+
+      if (sessionStorage.getItem(fallbackKey) !== 'used') {
+        sessionStorage.setItem(fallbackKey, 'used');
+        window.location.reload();
+      } else {
+        sessionStorage.removeItem(fallbackKey);
+      }
+      pendingLanguageTimeoutRef.current = null;
+    };
+
+    applyToWidget();
   };
 
   const handleLanguageSelect = (langCode: string) => {

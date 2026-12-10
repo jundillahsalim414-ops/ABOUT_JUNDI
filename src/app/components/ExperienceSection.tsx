@@ -52,9 +52,12 @@ export default function ExperienceSection() {
         >
           <span className="section-label">Experience</span>
           <h2 className="section-headline mt-3 text-foreground">
-            Where I&apos;ve
-            <span className="text-gradient-primary"> built things</span>
+            Practice shaped by
+            <span className="text-gradient-primary"> real constraints.</span>
           </h2>
+          <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed">
+            Each role added another layer: from reliable endpoints and data access to delivery, testing, and production support.
+          </p>
         </motion.div>
 
         {/* Timeline */}

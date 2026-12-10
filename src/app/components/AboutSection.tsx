@@ -41,9 +41,12 @@ export default function AboutSection() {
       >
         <span className="section-label">About Me</span>
         <h2 className="section-headline mt-3 text-foreground">
-          The engineer behind
-          <span className="text-gradient-primary"> the code</span>
+          Structure first.
+          <span className="text-gradient-primary"> Resilience follows.</span>
         </h2>
+        <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed">
+          A closer look at the decisions, disciplines, and experience behind dependable backend systems.
+        </p>
       </motion.div>
       <motion.div
         variants={containerVariants}
@@ -53,10 +56,10 @@ export default function AboutSection() {
       >
         {/* Bento Grid */}
         {/* BENTO AUDIT: 6 cards — WhoIAm(cs-6 rs-2), Philosophy(cs-3), Achievements(cs-3), Education(cs-3), PersonalStory(cs-3), CareerJourney(cs-12) */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4">
 
           {/* [col 1-6 rs-2: WhoIAm] */}
-          <motion.div variants={cardVariants} className="md:col-span-6 row-span-2 glass-card p-8 flex flex-col justify-between min-h-[400px]">
+          <motion.div variants={cardVariants} className="min-w-0 md:col-span-2 xl:col-span-6 xl:row-span-2 glass-card p-8 flex flex-col justify-between min-h-[400px]">
             <div>
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
@@ -67,7 +70,7 @@ export default function AboutSection() {
                 <h3 className="text-lg font-700 text-foreground">Who I Am</h3>
               </div>
               <p className="text-muted-foreground leading-relaxed mb-6">
-                I&apos;m <span className="notranslate" translate="no">Jundiilah Salim Al-Ayubi</span>, a Backend Software Engineer with nearly 2 years of experience specializing in <span className="notranslate" translate="no">Java</span> and <span className="notranslate" translate="no">Spring Boot</span>. I focus on building reliable backend services, designing <span className="notranslate" translate="no">RESTful APIs</span>, working with databases, and deploying applications using <span className="notranslate" translate="no">Docker</span>.
+                I&apos;m <span className="notranslate" translate="no">Jundillah Salim Al-Ayubi</span>, a Backend Software Engineer specializing in <span className="notranslate" translate="no">Java</span> and <span className="notranslate" translate="no">Spring Boot</span>. I work between business rules and services: shaping explicit <span className="notranslate" translate="no">API</span> contracts, durable data models, and deployments that teams can observe and maintain.
               </p>
               <p className="text-muted-foreground leading-relaxed">
                 My experience includes developing <span className="notranslate" translate="no">Incentive Engine</span> systems and contributing to simple core banking applications. I have hands-on experience with <span className="notranslate" translate="no">Java</span>, <span className="notranslate" translate="no">Spring Boot</span>, <span className="notranslate" translate="no">MySQL</span>, <span className="notranslate" translate="no">PostgreSQL</span>, <span className="notranslate" translate="no">Docker</span>, and <span className="notranslate" translate="no">API</span> integrations. On the frontend side, I have basic knowledge of <span className="notranslate" translate="no">React</span>, <span className="notranslate" translate="no">Flutter</span>, and <span className="notranslate" translate="no">TypeScript</span>, allowing me to collaborate effectively across the full development lifecycle.
@@ -86,7 +89,7 @@ export default function AboutSection() {
           </motion.div>
 
           {/* [col 7-9: Philosophy] */}
-          <motion.div variants={cardVariants} className="md:col-span-3 glass-card p-6 flex flex-col gap-4">
+          <motion.div variants={cardVariants} className="min-w-0 md:col-span-1 xl:col-span-3 glass-card p-6 flex flex-col gap-4">
             <div className="w-10 h-10 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center">
               <svg className="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
@@ -94,7 +97,7 @@ export default function AboutSection() {
             </div>
             <h3 className="font-700 text-foreground">My Philosophy</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Clean code isn&apos;t a luxury — it&apos;s the foundation of every scalable system. I design for observability, fail gracefully, and document everything.
+              Reliable systems begin with clear boundaries. I keep contracts explicit, failure modes visible, and operations in the design from day one.
             </p>
             <div className="mt-auto flex flex-wrap gap-2">
               {['SOLID', 'DDD', 'TDD', 'Clean Arch']?.map((p) => (
@@ -104,7 +107,7 @@ export default function AboutSection() {
           </motion.div>
 
           {/* [col 10-12: Achievements] */}
-          <motion.div variants={cardVariants} className="md:col-span-3 glass-card p-6 flex flex-col gap-4" style={{ background: 'linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(6,182,212,0.05) 100%)' }}>
+          <motion.div variants={cardVariants} className="min-w-0 md:col-span-1 xl:col-span-3 glass-card p-6 flex flex-col gap-4" style={{ background: 'linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(6,182,212,0.05) 100%)' }}>
             <div className="w-10 h-10 rounded-lg bg-success/10 border border-success/20 flex items-center justify-center">
               <svg className="w-5 h-5 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
@@ -126,7 +129,7 @@ export default function AboutSection() {
           </motion.div>
 
           {/* [col 7-9: Education] */}
-          <motion.div variants={cardVariants} className="md:col-span-3 glass-card p-6 flex flex-col gap-4">
+          <motion.div variants={cardVariants} className="min-w-0 md:col-span-1 xl:col-span-3 glass-card p-6 flex flex-col gap-4">
             <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
               <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 14l9-5-9-5-9 5 9 5z" />
@@ -144,7 +147,7 @@ export default function AboutSection() {
           </motion.div>
 
           {/* [col 10-12: PersonalStory] */}
-          <motion.div variants={cardVariants} className="md:col-span-3 glass-card p-6 flex flex-col gap-4">
+          <motion.div variants={cardVariants} className="min-w-0 md:col-span-1 xl:col-span-3 glass-card p-6 flex flex-col gap-4">
             <div className="w-10 h-10 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center">
               <svg className="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -152,12 +155,12 @@ export default function AboutSection() {
             </div>
             <h3 className="font-700 text-foreground">Personal Story</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">
-             I started learning to code at the age of 22 by building and modifying simple frontend applications using HTML, mostly by learning from YouTube tutorials. What began as curiosity about frontend development gradually grew into a deeper interest in software engineering. Over time, I became more interested in how systems work behind the scenes, which led me to focus on backend development. Today, I work as a Backend Developer, specializing in Java and Spring Boot while continuously learning and improving my skills.
+             I began by building small frontend applications, then grew more curious about what holds a product together: its rules, data, and communication between services. That curiosity led me to backend engineering, where I now focus on <span className="notranslate" translate="no">Java</span> and <span className="notranslate" translate="no">Spring Boot</span> while continuing to deepen my craft.
             </p>
           </motion.div>
 
           {/* [col 1-12: CareerJourney] */}
-          <motion.div variants={cardVariants} className="md:col-span-12 glass-card p-8">
+          <motion.div variants={cardVariants} className="min-w-0 md:col-span-2 xl:col-span-12 glass-card p-8">
             <h3 className="font-700 text-foreground mb-8 flex items-center gap-3">
               <span className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
                 <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -166,7 +169,7 @@ export default function AboutSection() {
               </span>
               Career Journey
             </h3>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-8">
               {timelineItems?.map((item, i) => (
                 <div key={i} className="relative">
                   <div className="flex items-center gap-3 mb-3">
